@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>NEON APEX RACING - 3D Cyberpunk Racing Game</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏎️</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Three.js Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <!-- 3D Canvas Viewport -->
+  <div id="canvas-container"></div>
+
+  <!-- Speed Lines FX Overlay -->
+  <div id="speed-lines"></div>
+
+  <!-- In-Race HUD Overlay -->
+  <div id="hud">
+    <!-- Top Stats -->
+    <div class="top-stats">
+      <!-- Position Indicator -->
+      <div class="hud-panel pos-panel">
+        <div class="pos-label">POS</div>
+        <div class="pos-value" id="pos-value">1st</div>
+        <div class="pos-total">/ 4</div>
+      </div>
+
+      <!-- Lap Counter -->
+      <div class="hud-panel lap-panel" id="lap-display">
+        LAP <span>1</span>/3
+      </div>
+
+      <!-- Timer Display -->
+      <div class="hud-panel time-panel">
+        <div class="time-row">
+          <span>LAP</span>
+          <span class="val" id="current-time">00:00.00</span>
+        </div>
+        <div class="time-row">
+          <span>BEST</span>
+          <span class="val" id="best-time">--:--.--</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center Alerts & Drift Score -->
+    <div id="center-banner">
+      <div class="drift-badge" id="drift-badge">DRIFT +500</div>
+    </div>
+
+    <!-- Countdown Overlay (3, 2, 1, GO!) -->
+    <div id="countdown-display">3</div>
+
+    <!-- Bottom Status & Controls -->
+    <div class="bottom-stats">
+      <!-- Minimap Radar -->
+      <div class="minimap-container">
+        <canvas id="minimap-canvas" width="170" height="170"></canvas>
+        <div class="radar-sweep"></div>
+      </div>
+
+      <!-- Control Hints (Desktop) -->
+      <div class="control-hints">
+        <div><span>[W/↑]</span> ACCEL</div>
+        <div><span>[S/↓]</span> BRAKE</div>
+        <div><span>[A/D/←/→]</span> STEER</div>
+        <div><span>[SPACE]</span> DRIFT</div>
+        <div><span>[SHIFT/N]</span> NITRO</div>
+        <div><span>[C/V]</span> CAMERA</div>
+        <div><span>[R]</span> RESET</div>
+      </div>
+
+      <!-- Speedometer & Nitro Cluster -->
+      <div class="speedo-cluster">
+        <div class="speedo-main">
+          <div class="gear-display" id="gear-display">G1</div>
+          <div class="speed-value" id="speed-value">0</div>
+          <div class="speed-unit">KM/H</div>
+        </div>
+        <div class="nitro-container">
+          <div class="nitro-bar" id="nitro-bar"></div>
+        </div>
+        <div class="nitro-label">NITRO BOOST</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Button -->
+  <button id="pause-btn">PAUSE [ESC]</button>
+
+  <!-- Mobile Touch Controls -->
+  <div id="touch-controls">
+    <button class="touch-btn" id="btn-left">◀</button>
+    <button class="touch-btn" id="btn-right">▶</button>
+    <button class="touch-btn" id="btn-drift">DRIFT</button>
+    <button class="touch-btn" id="btn-nitro">⚡</button>
+    <button class="touch-btn" id="btn-brake">BRAKE</button>
+    <button class="touch-btn" id="btn-gas">GAS</button>
+  </div>
+
+  <!-- Title & Selection Screen -->
+  <div class="screen-overlay" id="screen-title">
+    <div class="screen-card">
+      <h1 class="game-title">NEON APEX</h1>
+      <div class="game-subtitle">CYBERPUNK 3D RACING</div>
+
+      <div class="selection-section">
+        <!-- Track Selection -->
+        <div class="selection-title">🌐 SELECT TRACK</div>
+        <div class="track-grid">
+          <div class="track-btn selected" data-track="0">
+            <div class="track-name">NEON CITY</div>
+            <div class="track-diff">EASY • HIGHWAY</div>
+          </div>
+          <div class="track-btn" data-track="1">
+            <div class="track-name">SUNSET CANYON</div>
+            <div class="track-diff">MEDIUM • HILLS</div>
+          </div>
+          <div class="track-btn" data-track="2">
+            <div class="track-name">CYBER CIRCUIT</div>
+            <div class="track-diff">HARD • APEX</div>
+          </div>
+        </div>
+
+        <!-- Difficulty Selection -->
+        <div class="selection-title">⚡ AI DIFFICULTY</div>
+        <div class="diff-grid">
+          <div class="diff-btn" data-diff="EASY">
+            <div class="diff-name">EASY</div>
+            <div class="diff-desc">CASUAL • 170 KM/H</div>
+          </div>
+          <div class="diff-btn selected" data-diff="MEDIUM">
+            <div class="diff-name">MEDIUM</div>
+            <div class="diff-desc">STANDARD • 225 KM/H</div>
+          </div>
+          <div class="diff-btn" data-diff="HARD">
+            <div class="diff-name">HARD</div>
+            <div class="diff-desc">EXTREME • 280 KM/H</div>
+          </div>
+        </div>
+
+        <!-- Vehicle Customization -->
+        <div class="selection-title">🎨 CAR CUSTOMIZATION</div>
+        <div class="color-options">
+          <div class="color-dot selected" style="background:#00f0ff; color:#00f0ff" data-color="00f0ff" data-neon="00f0ff"></div>
+          <div class="color-dot" style="background:#ff007f; color:#ff007f" data-color="ff007f" data-neon="ff007f"></div>
+          <div class="color-dot" style="background:#ffe600; color:#ffe600" data-color="ffe600" data-neon="ffe600"></div>
+          <div class="color-dot" style="background:#9d00ff; color:#9d00ff" data-color="9d00ff" data-neon="9d00ff"></div>
+          <div class="color-dot" style="background:#00ff66; color:#00ff66" data-color="00ff66" data-neon="00ff66"></div>
+          <div class="color-dot" style="background:#ffffff; color:#00f0ff" data-color="ffffff" data-neon="00f0ff"></div>
+        </div>
+
+        <!-- Controls Overview -->
+        <div class="controls-guide">
+          <div><span>アクセル / ブレーキ:</span> W, S / ↑, ↓</div>
+          <div><span>ステアリング:</span> A, D / ←, →</div>
+          <div><span>ドリフトスライド:</span> Space</div>
+          <div><span>ニトロブースト:</span> Shift / N</div>
+          <div><span>視点切り替え:</span> C / V キー</div>
+          <div><span>コース復帰:</span> R キー</div>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="btn-start-race">START RACE</button>
+    </div>
+  </div>
+
+  <!-- Pause Screen Modal -->
+  <div class="screen-overlay" id="screen-pause" style="display: none;">
+    <div class="screen-card">
+      <h2 class="game-title" style="font-size: 34px;">PAUSED</h2>
+      <div class="btn-group" style="flex-direction: column;">
+        <button class="btn-primary" id="btn-resume">RESUME RACE</button>
+        <button class="btn-secondary" id="btn-restart">RESTART</button>
+        <button class="btn-secondary" id="btn-quit">QUIT TO TITLE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results Screen Modal -->
+  <div class="screen-overlay" id="screen-results" style="display: none;">
+    <div class="screen-card">
+      <h2 class="game-subtitle" style="margin-bottom: 5px;">RACE RESULTS</h2>
+      <div class="result-rank" id="result-rank">1st</div>
+
+      <table class="result-stats-table">
+        <tr>
+          <td>TOTAL TIME</td>
+          <td id="res-total-time">00:00.00</td>
+        </tr>
+        <tr>
+          <td>BEST LAP</td>
+          <td id="res-best-lap">00:00.00</td>
+        </tr>
+        <tr>
+          <td>DRIFT SCORE</td>
+          <td id="res-drift-score">0</td>
+        </tr>
+      </table>
+
+      <div class="btn-group">
+        <button class="btn-primary" id="btn-retry">RETRY RACE</button>
+        <button class="btn-secondary" id="btn-menu">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Scripts -->
+  <script src="js/audio.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/car.js"></script>
+  <script src="js/track.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

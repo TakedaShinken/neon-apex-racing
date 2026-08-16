@@ -1,0 +1,11 @@
+{
+  "name": "neon-apex-racing",
+  "version": "1.0.0",
+  "description": "3D Cyberpunk Arcade Racing Game with Three.js and Web Audio API",
+  "scripts": {
+    "start": "python3 -m http.server 8080"
+  },
+  "keywords": ["threejs", "game", "3d", "racing", "webaudio", "cyberpunk"],
+  "author": "Antigravity",
+  "license": "MIT"
+}
